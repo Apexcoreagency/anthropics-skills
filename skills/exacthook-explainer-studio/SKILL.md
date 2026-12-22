@@ -33,7 +33,7 @@ Follow these stages in order. Show Peter something at the end of each stage mark
 | 5 | Music, SFX, mix | `out/mix.wav` at -15 dB ducking | 30 min |
 | 6 | Full renders | `video_h.mp4`, `video_v.mp4` | ~35 min each on CPU |
 | 7 | Logo sting | `sting_h/v.mp4`, `sting.wav` | 30 min |
-| 8 | Assemble + 30 s cut **(show)** | 3 finals at -14 LUFS | 10 min |
+| 8 | Assemble + 30 s cuts **(show)** | 3 finals + real-footage ad, all at -14 LUFS | 20 min |
 | 9 | Extras | banner, post copy, captions, website embed | as asked |
 
 ### 0. Brief
@@ -106,6 +106,11 @@ Replace `mark()` and the words with the client's logo, drawn from their SVG path
   - Every jump must be a whole number of beats (0.5 s at 120 BPM), so the music never stumbles. The script asserts this.
   - Subtitles stay up until the next line starts, so start each segment after the previous line's *next* line begins.
 - Both run two-pass loudnorm to **-14 LUFS, true peak -1.5**. Shift the 16:9 captions by the sting length with `ffmpeg -itsoffset 2.8 -i in.srt -c copy out.srt`.
+
+- `templates/tools/realclips.py`: the **real-footage version** of the 30 s ad. Peter's standing rule: real Pexels clips of real people on the key lines, 1.5–3 s each, mixed with the 3D scenes. Facebook and TikTok viewers respond to real people, so always deliver this version next to the 3D-only cut and let the client test both.
+  - Put clips on the hook, one "what we do" line, one step line and the CTA. **Never cover a proof screen** (real results, reviews, numbers) with stock footage, and never let a stock person look like the client's customer giving a testimonial.
+  - Start and end each clip on a beat. The script redraws the film's caption on top in the same style, so the caption doesn't jump at the cut.
+  - Finding clips: in Dec 2026 Pexels stopped giving out new API keys. Search the web limited to pexels.com, then download `https://videos.pexels.com/video-files/{id}/{id}-hd_1080_1920_25fps.mp4` (try 30fps/24fps or `uhd_2160_3840_*` if that 404s). Landscape clips work with a 608×1080 crop. List every clip ID in the delivery note. The Pexels licence allows ads and needs no credit.
 
 QC by pulling frames at every cut and on every subtitle change into one contact sheet, then look at it.
 
