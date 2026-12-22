@@ -1,0 +1,69 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>ExactHook logo sting</title>
+<style>
+@font-face{font-family:IN;font-weight:600;src:url(fonts/Inter-SemiBold.otf)}
+@font-face{font-family:IN;font-weight:700;src:url(fonts/Inter-Bold.otf)}
+html,body{margin:0;background:#e5e9ed;overflow:hidden}canvas{display:block}
+</style></head><body><canvas id="c"></canvas>
+<script>
+// Animated ExactHook logo, drawn from the real mark (favicon.svg / Logo.tsx). Page contract: render(t), DUR, READY. ?d= sets the length.
+const Q = new URLSearchParams(location.search), W = innerWidth, H = innerHeight, PORT = H > W;
+window.DUR = +(Q.get('d') || 3.2); window.EV = []; window.TEXTS = [];
+const NAVY = '#0B1B33', ORANGE = '#C83E09', MUTE = '#5b6470', PAPER = '#e5e9ed', DOT = '#c8cfd7';
+const cv = document.getElementById('c'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), seg = (t, a, b) => cl((t - a) / (b - a));
+const eo = p => 1 - Math.pow(1 - p, 3), back = p => 1 + 2.7 * Math.pow(p - 1, 3) + 1.7 * Math.pow(p - 1, 2);
+const bounce = p => { const n = 7.5625, d = 2.75; return p < 1 / d ? n * p * p : p < 2 / d ? n * (p -= 1.5 / d) * p + .75 : p < 2.5 / d ? n * (p -= 2.25 / d) * p + .9375 : n * (p -= 2.625 / d) * p + .984375; };
+// layout: mark + wordmark lockup, tagline underneath
+const S = PORT ? 150 : 210, FS = PORT ? 112 : 176, TS = PORT ? 40 : 50, GAP = S * .2;
+c.font = `700 ${FS}px IN`;
+function lay() {
+  c.font = `700 ${FS}px IN`; c.letterSpacing = `${-.03 * FS}px`;
+  const we = c.measureText('Exact').width, wh = c.measureText('Hook').width, total = S + GAP + we + wh;
+  const cy = PORT ? H * .42 : H * .46;
+  return { we, wh, x0: (W - total) / 2, cy };
+}
+function mark(t, x, y, s) {   // the mark builds itself: square pops, lines draw, dot drops
+  const u = s / 32, pop = back(seg(t, .05, .45)), rot = (1 - eo(seg(t, .05, .5))) * -.35;
+  if (pop <= 0) return;
+  c.save(); c.translate(x + s / 2, y + s / 2); c.rotate(rot); c.scale(pop, pop); c.translate(-s / 2, -s / 2);
+  c.fillStyle = NAVY; c.beginPath(); c.roundRect(0, 0, s, s, 8 * u); c.fill();
+  c.strokeStyle = '#fff'; c.lineWidth = 2.4 * u; c.lineCap = 'round';
+  [[11, 14, .42], [16, 10, .54], [21, 6, .66]].forEach(([yy, len, t0]) => {
+    const p = eo(seg(t, t0, t0 + .22)); if (p <= 0) return;
+    c.beginPath(); c.moveTo(9 * u, yy * u); c.lineTo((9 + len * p) * u, yy * u); c.stroke();
+  });
+  const dp = seg(t, .86, 1.18);
+  if (dp > 0) { const dy = (1 - bounce(dp)) * -14; c.fillStyle = ORANGE; c.beginPath(); c.arc(23 * u, (21 + dy) * u, 2.6 * u, 0, 7); c.fill(); }
+  c.restore();
+  const rp = seg(t, 1.0, 1.55);   // ripple where the dot lands
+  if (rp > 0 && rp < 1) { c.strokeStyle = ORANGE; c.globalAlpha = (1 - rp) * .55; c.lineWidth = 3 * (1 - rp) + .5;
+    c.beginPath(); c.arc(x + 23 * u, y + 21 * u, 2.6 * u + eo(rp) * s * .55, 0, 7); c.stroke(); c.globalAlpha = 1; }
+}
+function word(t, x, base, txt, col, t0) {   // letters rise in one by one behind a mask
+  c.font = `700 ${FS}px IN`; c.letterSpacing = `${-.03 * FS}px`; c.fillStyle = col;
+  let xx = x; [...txt].forEach((ch, i) => {
+    const p = eo(seg(t, t0 + i * .035, t0 + i * .035 + .32));
+    if (p > 0) { c.save(); c.beginPath(); c.rect(xx - 4, base - FS, FS, FS * 1.25); c.clip(); c.globalAlpha = p; c.fillText(ch, xx, base + (1 - p) * FS * .55); c.restore(); }
+    xx += c.measureText(ch).width;
+  });
+}
+window.render = t => {
+  c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = PAPER; c.fillRect(0, 0, W, H);
+  c.fillStyle = DOT; for (let y = 20; y < H; y += 40) for (let x = 20; x < W; x += 40) { c.beginPath(); c.arc(x, y, 1.6, 0, 7); c.fill(); }
+  const L = lay(), slide = eo(seg(t, 1.05, 1.5));
+  // the mark starts centred alone, then slides left to make room for the wordmark
+  const mx = W / 2 - S / 2 + (L.x0 - (W / 2 - S / 2)) * slide, my = L.cy - S / 2;
+  const zoom = 1 + .025 * seg(t, 0, DUR);   // a slow push-in so the hold never sits dead
+  c.translate(W / 2, L.cy); c.scale(zoom, zoom); c.translate(-W / 2, -L.cy);
+  const base = L.cy + FS * .36, wx = L.x0 + S + GAP;
+  word(t, wx, base, 'Exact', NAVY, 1.18); word(t, wx + L.we, base, 'Hook', ORANGE, 1.36);
+  mark(t, mx, my, S);
+  const tp = eo(seg(t, 1.75, 2.2));
+  if (tp > 0) { c.font = `600 ${TS}px IN`; c.letterSpacing = '0px'; c.textAlign = 'center'; c.fillStyle = MUTE; c.globalAlpha = tp;
+    const ty = L.cy + S * .5 + TS * 1.9 + (1 - tp) * 16;
+    if (PORT) { c.fillText('We write the script,', W / 2, ty); c.fillText('then we run the ads.', W / 2, ty + TS * 1.3); }
+    else c.fillText('We write the script, then we run the ads.', W / 2, ty);
+    c.globalAlpha = 1; c.textAlign = 'left'; }
+};
+document.fonts.load(`700 ${FS}px IN`).then(() => document.fonts.load(`600 ${TS}px IN`)).then(() => { render(0); window.READY = true; });
+</script></body></html>
