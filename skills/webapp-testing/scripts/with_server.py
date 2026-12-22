@@ -14,6 +14,8 @@ Usage:
       -- python test.py
 """
 
+import os
+import signal
 import subprocess
 import socket
 import time
@@ -30,6 +32,32 @@ def is_server_ready(port, timeout=30):
         except (socket.error, ConnectionRefusedError):
             time.sleep(0.5)
     return False
+
+
+def stop_server(process):
+    """Stop a server and everything it started.
+
+    Servers run through a shell, so terminating only the shell would leave the
+    real server running and holding its port. On POSIX each server gets its own
+    process group, and the whole group is signalled.
+    """
+    def signal_server(force):
+        try:
+            if os.name == 'posix':
+                os.killpg(process.pid, signal.SIGKILL if force else signal.SIGTERM)
+            elif force:
+                process.kill()
+            else:
+                process.terminate()
+        except ProcessLookupError:
+            pass  # already gone
+
+    signal_server(force=False)
+    try:
+        process.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        signal_server(force=True)
+        process.wait()
 
 
 def main():
@@ -65,12 +93,14 @@ def main():
         for i, server in enumerate(servers):
             print(f"Starting server {i+1}/{len(servers)}: {server['cmd']}")
 
-            # Use shell=True to support commands with cd and &&
+            # Use shell=True to support commands with cd and &&; a new session
+            # puts the shell and the server in one process group to stop later
             process = subprocess.Popen(
                 server['cmd'],
                 shell=True,
                 stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE
+                stderr=subprocess.PIPE,
+                start_new_session=(os.name == 'posix')
             )
             server_processes.append(process)
 
@@ -92,12 +122,7 @@ def main():
         # Clean up all servers
         print(f"\nStopping {len(server_processes)} server(s)...")
         for i, process in enumerate(server_processes):
-            try:
-                process.terminate()
-                process.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                process.kill()
-                process.wait()
+            stop_server(process)
             print(f"Server {i+1} stopped")
         print("All servers stopped")
 
