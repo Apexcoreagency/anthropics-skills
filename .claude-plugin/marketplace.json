@@ -1,11 +1,11 @@
 {
-  "name": "anthropic-agent-skills",
+  "name": "apexcore-agent-skills",
   "owner": {
     "name": "Keith Lazuka",
     "email": "klazuka@anthropic.com"
   },
   "metadata": {
-    "description": "Anthropic example skills",
+    "description": "Anthropic example skills (Apexcoreagency fork of anthropics/skills)",
     "version": "1.0.0"
   },
   "plugins": [
@@ -43,7 +43,7 @@
     }
     ,
     {
-      "name": "claude-api",
+      "name": "api-reference",
       "description": "Claude API and SDK documentation skill for building LLM-powered applications",
       "source": "./",
       "strict": false,
