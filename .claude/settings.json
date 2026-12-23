@@ -1,0 +1,14 @@
+{
+  "enabledPlugins": {
+    "document-skills@apexcore-agent-skills": true,
+    "example-skills@apexcore-agent-skills": true
+  },
+  "extraKnownMarketplaces": {
+    "apexcore-agent-skills": {
+      "source": {
+        "source": "github",
+        "repo": "Apexcoreagency/anthropics-skills"
+      }
+    }
+  }
+}
